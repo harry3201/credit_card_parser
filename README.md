@@ -1,109 +1,272 @@
-Universal Credit Card Statement Analyzer
-Project Overview: Intelligent Financial Data Standardization
-I developed the Universal Credit Card Statement Analyzer to deliver a robust, automated solution for one of the financial industry's most persistent data challenges: the chaotic variability of PDF credit card statements. This application is a production-grade system engineered to extract, structure, and analyze financial data with guaranteed reliability.
-The core design principle is resilience. The multi-tiered extraction strategy ensures successful data capture, whether processing a flawless digital file or a poorly scanned document, ultimately transforming unstructured financial records into clean, actionable data for informed decision-making.
-Key Differentiators
-This project incorporates advanced technology to handle the unpredictability of real-world documents.
-1. Zero-Fail Data Extraction
-The extraction engine employs a cascading fallback system to ensure data capture, minimizing the chances of a "parsing failed" error:
-Tier 1 (PyMuPDF - The Digital Fix): If the PDF is clean and text-searchable, this tier handles extraction quickly and perfectly.
-Tier 2 (PyTesseract OCR - The Scanned Solution): If the document is detected as scanned or image-based, OCR kicks in to convert pixels into text.
-Tier 3 (Gemini LLM Fallback - The Intelligent Backup): If complex layouts or unusual formatting confuse the first two tiers, the Gemini API analyzes the raw text, understands the financial context, and structures the output into precise JSON format. (Core logic handled by cc_parser.py).
-Broad Issuer Coverage: The parser is designed with templates and heuristics to support statements from five major providers: American Express, Chase, Citibank, Capital One, and Bank of America.
-2. Smart Financial Analytics
-Beyond extraction, the tool provides immediate, valuable insights:
-Automated Spending Breakdown: Transactions are instantly categorized (e.g., Travel, Dining, Groceries), providing a visual snapshot of monthly habits.
-Heuristic Fraud Detection: The system flags anomalies based on predefined rules, alerting the user to potential issues like unusually high-value purchases or unexpected international fees.
-3. Professional Frontend
-Streamlit Web UI: The user interface (dashboard.py) is a clean, interactive dashboard that visualizes spending patterns and quickly highlights key financial metrics.
-Core Data Extracted
-The parser is configured to capture all essential summary data and detailed transactions:
-Category
-Data Point
-Description
-Example Value
-Account Info
-account_holder
-The name on the card statement.
-Jane Doe
-Card Details
-last_four
-The last four digits of the account number.
-**** 4012
-Billing Cycle
-statement_date
-The final date of the statement period.
-October 15, 2024
-Financial Summary
-total_balance
-The total amount due for the current cycle.
-$2,345.89
-Transactions
-transactions
-A full list of line-item expenses (Date, Merchant, Amount, Category).
-AMAZON.COM, 154.99, Shopping
-
-Setup and Getting Started
-Prerequisites
-Before starting, ensure these are installed:
-Python 3.8+
-Git
-Tesseract OCR: Required for the Tier 2 OCR functionality. The executable must be correctly added to the system's PATH.
-Step 1: Clone and Prepare
-Begin by cloning the project and preparing the directory:
-# Clone the repository
-git clone [https://github.com/harry3201/credit_card_parser](https://github.com/harry3201/credit_card_parser)
-cd credit-card-parser
 
 
+# **Universal Credit Card Statement Parser & Spending Analytics Dashboard**
 
-Step 2: Virtual Environment
-Using a virtual environment prevents dependency conflicts with other projects.
-# Create the environment
-python -m venv .venv
+A complete end-to-end system that extracts credit card transactions from PDFs using a hybrid **Heuristic + OCR + LLM-Fallback** pipeline, transforms them into structured data, and visualizes the results in a fully interactive **Streamlit financial analytics dashboard**.
 
-# Activate the environment (select your shell):
-# Windows Command Prompt (CMD):
-.venv\Scripts\activate.bat
+This project is designed as a **resume-worthy demonstration of document intelligence**, financial data parsing, and rapid UI prototyping for fintech workflows.
 
-# Windows PowerShell:
-. .\venv\Scripts\activate
+---
 
-# macOS/Linux (Bash):
-source .venv/bin/activate
+# ✨ **Features**
 
+### 🧠 **Hybrid Parsing Engine**
 
+* **Regex-based heuristic extraction** for card number, statement period, bank type, and transaction tables.
+* **OCR extraction via Tesseract** for scanned PDFs.
+* **LLM fallback mode** (simulated API stub) for poorly formatted or unreadable statements.
+* Automatic merging of heuristic and LLM results with priority rules.
 
-Step 3: Install Dependencies
-With the environment active, install all required packages listed in requirements.txt:
+### 🔍 **Transaction Understanding**
+
+* Auto-categorizes transactions (food, travel, utilities, shopping, fuel, etc.)
+* Fraud-flagging engine using anomaly rules:
+
+  * abnormal amounts
+  * duplicate transactions
+  * time-based anomalies
+  * out-of-pattern categories
+
+### 📊 **Dashboard & Visual Reports**
+
+Built using **Streamlit**:
+
+* Monthly spending breakdown pie chart
+* Category-wise expenditure bar/line graphs
+* Card overview summary panel
+* Fraud suspicion reports
+* Transaction table with search + filtering
+* “Load Sample Analysis” button for instant demo
+
+---
+
+# 🏗️ **Repository Structure**
+
+```
+credit_card_parser/
+│── cc_parser.py             # Core extraction + analytics engine
+│── dashboard.py             # Streamlit UI dashboard
+│── README.md                # (This file)
+│── requirements.txt         # Dependencies
+│── sample_statements/       # (Optional) demo PDFs
+│── utils/                   # (Optional extension) helper modules
+```
+
+---
+
+# 🚀 **How It Works (High-Level Architecture)**
+
+```
+          ┌──────────────────┐
+          │   Input PDFs     │
+          └──────┬───────────┘
+                 │
+     ┌───────────▼───────────┐
+     │   Heuristic Extractor │  (regex, prefix detection)
+     └───────────┬───────────┘
+                 │
+      If fails ↓ │
+     ┌───────────▼────────────┐
+     │       OCR Engine       │  (pytesseract for scanned PDFs)
+     └───────────┬────────────┘
+                 │
+      If fails ↓ │
+     ┌───────────▼────────────┐
+     │     LLM Fallback       │  (Simulated helper)
+     └───────────┬────────────┘
+                 │
+     ┌───────────▼─────────────┐
+     │  Transaction Analytics   │ (categorization, fraud checks)
+     └───────────┬─────────────┘
+                 │
+     ┌───────────▼────────────┐
+     │  Streamlit Dashboard   │
+     └────────────────────────┘
+```
+
+---
+
+# 💻 **Installation**
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/harry3201/credit_card_parser.git
+cd credit_card_parser
+```
+
+### 2. Create a Virtual Environment (recommended)
+
+```bash
+python -m venv venv
+source venv/bin/activate   # Mac/Linux
+venv\Scripts\activate      # Windows
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
-# Alternatively, install manually if requirements.txt is not updated:
-# pip install streamlit pandas plotly pymupdf pytesseract Pillow requests
+```
 
+### 4. Install Tesseract OCR (Required for scanned PDFs)
 
+#### **Windows**
 
-Step 4: Configure Gemini API Key
-This key is essential for the robust LLM Fallback (Tier 3) in cc_parser.py.
-Get your key from Google AI Studio.
-Set it as an environment variable in your active shell:
-# Windows PowerShell (recommended for running Streamlit)
-$env:GEMINI_API_KEY="YOUR_API_KEY_HERE"
+Download and install:
+[https://github.com/tesseract-ocr/tesseract](https://github.com/tesseract-ocr/tesseract)
 
+#### **Mac**
 
+```bash
+brew install tesseract
+```
 
-Using the Analyzer
-1. Launch the Dashboard
-Ensure the virtual environment is active, and use the most reliable command to start the application:
-# This command ensures the correct Python interpreter is used.
-python -m streamlit run dashboard.py
+#### **Linux**
 
+```bash
+sudo apt install tesseract-ocr
+```
 
+---
 
-2. Analysis Workflow
-The app will open automatically in your web browser.
-To Demo: Click the "Load Sample Analysis" button to instantly see the charts and reports populated with mock data.
-To Use Real Data: Drag and drop your sample PDFs into the "Upload Credit Card Statement PDFs" box in the sidebar. The system will process the files and update the dashboard.
-Need Help or Have Ideas?
-This project is a personal demonstration of document intelligence. If you run into any setup issues or have ideas for new features, feel free to open an issue on GitHub!
-License
-This project is released under the MIT License.
+# 🏃 **Running the Parser (CLI Mode)**
+
+### Basic Usage:
+
+```bash
+python cc_parser.py path/to/statement.pdf
+```
+
+### Expected Output:
+
+* Extracted card details
+* Transaction list
+* Fraud flags
+* Spending analytics breakdown
+* JSON-like formatted console output
+
+---
+
+# 📊 **Running the Dashboard (Interactive Mode)**
+
+Just run:
+
+```bash
+streamlit run dashboard.py
+```
+
+Then your browser opens automatically.
+
+### Dashboard Panels:
+
+#### **1️⃣ Statement Summary**
+
+* Card type (Visa/Mastercard/etc.)
+* Bank (HDFC, SBI, ICICI, Axis, etc.)
+* Statement period
+* Total transactions & total spend
+
+#### **2️⃣ Category Breakdown**
+
+Pie chart of categorized spending.
+
+#### **3️⃣ Monthly Trends**
+
+Line or bar chart showing how you spend per category/month.
+
+#### **4️⃣ Fraud Detection**
+
+Flags transactions like:
+
+* unusually large charges
+* repeated merchant names same day
+* duplicate amounts
+* suspicious merchant keywords
+
+#### **5️⃣ Historic Comparison** *(optional extension)*
+
+---
+
+# 🧠 **Inside `cc_parser.py` (Core Logic)**
+
+### 🔎 1. PDF Extraction
+
+```python
+doc = fitz.open(pdf_path)
+text = "\n".join(page.get_text() for page in doc)
+```
+
+### 📌 2. Heuristic Parsing
+
+Regex to detect:
+
+* card number prefix
+* date range
+* transaction rows (DATE | DESCRIPTION | AMOUNT)
+
+### 📷 3. OCR fallback
+
+```python
+ocr_text = pytesseract.image_to_string(img)
+```
+
+### 🤖 4. LLM Fallback (simulated)
+
+```python
+llm_data = self._simulate_llm_fallback_extraction(raw_text)
+```
+
+### 📊 5. Analytics Engine
+
+```python
+data['analytics_breakdown'] = self._analyze_spending(transactions)
+data['fraud_flags'] = self._flag_fraud(transactions)
+```
+
+---
+
+# 🔮 **Future Enhancements**
+
+| Feature                                      | Status      |
+| -------------------------------------------- | ----------- |
+| Multibank auto-template detection            | Planned     |
+| Export to Excel/CSV                          | Coming soon |
+| Real LLM API integration (OpenAI/Gemini)     | Optional    |
+| Merchant category smart-classifier           | Planned     |
+| Add billing vs payment reconciliation screen | Planned     |
+
+---
+
+# 🧪 **Sample Test PDFs**
+
+To quickly demonstrate the dashboard, click:
+
+> **Load Sample Analysis**
+
+Inside the app.
+This loads mock transactions without requiring PDFs.
+
+---
+
+# ⚠️ **Important Notes**
+
+* This project **does not store or upload financial data**.
+* Meant for **local demo use only**.
+* LLM fallback is a **stub** to avoid API keys.
+
+---
+
+# 🤝 **Contributing**
+
+Pull requests & feature suggestions are welcome!
+You can open issues on GitHub if you'd like this expanded into a full fintech-grade parser.
+
+---
+
+# 📄 **License**
+
+MIT License — free for personal and commercial use.
+
+---
+
